@@ -1,0 +1,58 @@
+{
+  "name": "@mohmad-dev/arabic-slugify-cli",
+  "version": "1.0.0",
+  "description": "Zero-dependency Arabic SEO slugify library and CLI with optional Latin transliteration, max-length truncation, and numeral/tashkeel cleanup.",
+  "keywords": [
+    "arabic",
+    "slugify",
+    "cli",
+    "seo",
+    "typescript",
+    "nodejs",
+    "url"
+  ],
+  "homepage": "https://github.com/mohmad-dev/arabic-slugify-cli",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mohmad-dev/arabic-slugify-cli.git"
+  },
+  "license": "MIT",
+  "author": "mohmad-dev <dev.moe.ahmed@gmail.com>",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "arabic-slugify": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsup src/index.ts --format esm,cjs --dts --clean && tsup src/cli.ts --format esm",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run typecheck && npm run test && npm run build"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsup": "^8.4.0",
+    "typescript": "^5.8.0",
+    "vitest": "^3.1.0"
+  }
+}
