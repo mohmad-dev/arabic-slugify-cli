@@ -11,6 +11,14 @@ const DEFAULT_IO: CliIo = {
   stderr: (line) => console.error(line),
 };
 
+const USAGE = 'Usage: arabic-slugify [--transliterate] [--separator <sep>] [--max-length <n>] <text>';
+
+function usageError(io: CliIo, message: string): number {
+  io.stderr(message);
+  io.stderr(USAGE);
+  return 1;
+}
+
 export function runCli(argv: readonly string[], io: CliIo = DEFAULT_IO): number {
   const options: SlugifyArabicOptions = {};
   const textParts: string[] = [];
@@ -22,7 +30,7 @@ export function runCli(argv: readonly string[], io: CliIo = DEFAULT_IO): number 
     }
 
     if (arg === '--help' || arg === '-h') {
-      io.stdout('Usage: arabic-slugify [--transliterate] [--separator <sep>] [--max-length <n>] <text>');
+      io.stdout(USAGE);
       return 0;
     }
 
@@ -33,31 +41,42 @@ export function runCli(argv: readonly string[], io: CliIo = DEFAULT_IO): number 
 
     if (arg === '--separator' || arg === '-s') {
       const next = argv[i + 1];
-      if (next !== undefined) {
-        options.separator = next;
-        i += 1;
+      if (
+        next === undefined ||
+        next.trim() === '' ||
+        next.startsWith('--') ||
+        ['-t', '-s', '-m', '-h'].includes(next)
+      ) {
+        return usageError(io, 'Error: --separator requires a non-empty value');
       }
+      options.separator = next;
+      i += 1;
       continue;
     }
 
     if (arg === '--max-length' || arg === '-m') {
       const next = argv[i + 1];
-      if (next !== undefined) {
-        const parsed = Number.parseInt(next, 10);
-        if (!Number.isNaN(parsed) && parsed > 0) {
-          options.maxLength = parsed;
-        }
-        i += 1;
+      if (next === undefined || next === '' || /\D/.test(next)) {
+        return usageError(io, 'Error: --max-length requires a positive integer');
       }
+      const parsed = Number(next);
+      if (!Number.isSafeInteger(parsed) || parsed <= 0) {
+        return usageError(io, 'Error: --max-length requires a positive integer');
+      }
+      options.maxLength = parsed;
+      i += 1;
       continue;
     }
 
+    if (arg.startsWith('--')) {
+      return usageError(io, `Error: Unknown option: ${arg}`);
+    }
     textParts.push(arg);
   }
 
   const text = textParts.join(' ').trim();
   if (text === '') {
-    io.stderr('Usage: arabic-slugify [--transliterate] [--separator <sep>] [--max-length <n>] <text>');
+    io.stderr(USAGE);
     return 1;
   }
 
